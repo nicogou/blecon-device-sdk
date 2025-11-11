@@ -176,7 +176,7 @@ struct blecon_bluetooth_advertising_set_t* blecon_zephyr_bluetooth_advertising_s
 
 void blecon_zephyr_bluetooth_advertising_set_update_params(struct blecon_bluetooth_advertising_set_t* adv_set, struct blecon_bluetooth_advertising_params_t* params) {
     struct blecon_zephyr_bluetooth_advertising_set_t* zephyr_adv_set = (struct blecon_zephyr_bluetooth_advertising_set_t*) adv_set;
-    
+
     // Set advertising address
     bt_addr_le_t bt_addr = {0};
     bt_addr.type = params->bt_addr.addr_type;
@@ -210,7 +210,7 @@ void blecon_zephyr_bluetooth_advertising_set_update_params(struct blecon_bluetoo
     // Set options
     // Use identity address
     adv_param.options |= BT_LE_ADV_OPT_USE_IDENTITY;
-    
+
     if(!params->legacy_pdu) {
         adv_param.options |= BT_LE_ADV_OPT_EXT_ADV;
     }
@@ -221,7 +221,7 @@ void blecon_zephyr_bluetooth_advertising_set_update_params(struct blecon_bluetoo
     }
 
     if(params->is_connectable) {
-        adv_param.options |= BT_LE_ADV_OPT_CONNECTABLE;
+        adv_param.options |= BT_LE_ADV_OPT_CONN;
     }
 
     // Mandatory to be scannable when connectable and using legacy PDUs
@@ -274,7 +274,7 @@ void blecon_zephyr_bluetooth_advertising_set_start(struct blecon_bluetooth_adver
 
 void blecon_zephyr_bluetooth_advertising_set_stop(struct blecon_bluetooth_advertising_set_t* adv_set) {
     struct blecon_zephyr_bluetooth_advertising_set_t* zephyr_adv_set = (struct blecon_zephyr_bluetooth_advertising_set_t*) adv_set;
-    
+
     // BLE spec says that disabling an already disabled adv set has no effect
     // So should be fine to call that even if it's already disabled
     // (because of a connection for instance)
@@ -428,14 +428,14 @@ void blecon_zephyr_bluetooth_on_connected(struct bt_conn* conn, uint8_t conn_err
     // Init
     blecon_bluetooth_connection_init(&zephyr_bluetooth->connection.connection, &zephyr_bluetooth->bluetooth);
     zephyr_bluetooth->connection.conn = bt_conn_ref(conn);
-    blecon_bluetooth_on_new_connection(&zephyr_bluetooth->bluetooth, 
+    blecon_bluetooth_on_new_connection(&zephyr_bluetooth->bluetooth,
         &zephyr_bluetooth->connection.connection, &zephyr_adv_set->set);
     blecon_event_loop_unlock(zephyr_bluetooth->event_loop);
 }
 
 void blecon_zephyr_bluetooth_on_disconnected(struct bt_conn* conn, uint8_t reason) {
     struct blecon_zephyr_bluetooth_t* zephyr_bluetooth = _zephyr_bluetooth;
-    
+
     blecon_event_loop_lock(zephyr_bluetooth->event_loop);
 
     // Ignore central connections
@@ -463,8 +463,8 @@ void blecon_zephyr_bluetooth_on_scan_report_received(const struct bt_le_scan_rec
         .sid = info->sid,
         .tx_power = info->tx_power,
         .rssi = info->rssi,
-        .phy = (info->primary_phy == BT_GAP_LE_PHY_CODED) ? blecon_bluetooth_phy_coded : 
-            (info->primary_phy == BT_GAP_LE_PHY_2M) ? blecon_bluetooth_phy_2m : 
+        .phy = (info->primary_phy == BT_GAP_LE_PHY_CODED) ? blecon_bluetooth_phy_coded :
+            (info->primary_phy == BT_GAP_LE_PHY_2M) ? blecon_bluetooth_phy_2m :
             blecon_bluetooth_phy_1m
     };
     memcpy(adv_info.bt_addr.bytes, info->addr->a.val, BLECON_BLUETOOTH_ADDR_SZ);
