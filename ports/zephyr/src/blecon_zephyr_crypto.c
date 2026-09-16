@@ -90,7 +90,7 @@ bool blecon_zephyr_crypto_generate_x25519_keypair(struct blecon_crypto_t* crypto
 	psa_set_key_type(&key_attributes, PSA_KEY_TYPE_ECC_KEY_PAIR(PSA_ECC_FAMILY_MONTGOMERY));
 	psa_set_key_bits(&key_attributes, 255);
 
-    psa_key_handle_t key_handle = PSA_KEY_HANDLE_INIT;
+    psa_key_id_t key_handle = PSA_KEY_ID_NULL;
     psa_status_t status = psa_generate_key(&key_attributes, &key_handle);
     if( status != PSA_SUCCESS ) { goto fail; }
 
@@ -117,7 +117,7 @@ fail:
 
 bool blecon_zephyr_crypto_x25519_dh(struct blecon_crypto_t* crypto, const uint8_t* private_key, const uint8_t* peer_public_key, uint8_t* shared_secret) {
     bool success = false;
-    psa_key_handle_t key_handle = PSA_KEY_HANDLE_INIT;
+    psa_key_id_t key_handle = PSA_KEY_ID_NULL;
     
     // Set key parameters for private key (X25519)
     psa_key_attributes_t key_attributes = PSA_KEY_ATTRIBUTES_INIT;
@@ -149,8 +149,8 @@ fail:
 
 bool blecon_zephyr_crypto_hkdf_sha256(struct blecon_crypto_t* crypto, const uint8_t* secret, size_t secret_sz, const uint8_t* salt, size_t salt_sz, uint8_t* output, size_t output_sz) {
     bool success = false;
-    psa_key_handle_t input_key_handle = PSA_KEY_HANDLE_INIT;
-    psa_key_handle_t output_key_handle = PSA_KEY_HANDLE_INIT;
+    psa_key_id_t input_key_handle = PSA_KEY_ID_NULL;
+    psa_key_id_t output_key_handle = PSA_KEY_ID_NULL;
     psa_key_derivation_operation_t operation = PSA_KEY_DERIVATION_OPERATION_INIT;
     
     // Set key parameters for input secret
@@ -220,7 +220,7 @@ struct blecon_crypto_aead_cipher_t* blecon_zephyr_crypto_aead_cipher_new(struct 
     blecon_crypto_aead_cipher_init(&zephyr_cipher->cipher, crypto);
 
     // Import key
-    zephyr_cipher->key_handle = PSA_KEY_HANDLE_INIT;
+    zephyr_cipher->key_handle = PSA_KEY_ID_NULL;
     
     // Set key parameters for private key (ChaChaPoly)
     psa_key_attributes_t key_attributes = PSA_KEY_ATTRIBUTES_INIT;

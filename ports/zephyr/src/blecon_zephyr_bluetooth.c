@@ -487,7 +487,7 @@ static void ble_read_conn_rssi(uint16_t handle, int8_t* rssi)
 
 	int err;
 
-	buf = bt_hci_cmd_create(BT_HCI_OP_READ_RSSI, sizeof(*cp));
+    buf = bt_hci_cmd_alloc(K_FOREVER);
 	if (!buf) {
 		return;
 	}
